@@ -18,6 +18,7 @@ import "./SenderCreator.sol";
 import "./Eip7702Support.sol";
 import "../utils/Exec.sol";
 
+import "@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol";
 import "@openzeppelin/contracts/utils/introspection/ERC165.sol";
 import "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 
@@ -28,7 +29,7 @@ import "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
  * Only one instance required on each chain.
  * @custom:security-contact https://bounty.ethereum.org
  */
-contract EntryPoint is IEntryPoint, StakeManager, NonceManager, ERC165, EIP712 {
+contract EntryPoint is IEntryPoint, StakeManager, NonceManager, ReentrancyGuardTransient, ERC165, EIP712 {
 
     using UserOperationLib for PackedUserOperation;
     using Eip7702Support for address;
@@ -60,18 +61,7 @@ contract EntryPoint is IEntryPoint, StakeManager, NonceManager, ERC165, EIP712 {
 
     bytes32 transient private currentUserOpHash;
 
-    error Reentrancy();
-
     constructor() EIP712(DOMAIN_NAME, DOMAIN_VERSION)  {
-    }
-
-    modifier nonReentrant() {
-        require(
-            // solhint-disable avoid-tx-origin
-            tx.origin == msg.sender && msg.sender.code.length == 0,
-            Reentrancy()
-        );
-        _;
     }
 
     /// @inheritdoc IEntryPoint
